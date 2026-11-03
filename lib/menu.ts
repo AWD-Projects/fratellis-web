@@ -18,6 +18,7 @@ export const MENU: MenuSection[] = [
       { name: "Menta", tint: "#8FD3B0" },
       { name: "Taro", tint: "#A08AC4" },
       { name: "Galleta", tint: "#D8B98A" },
+      { name: "Vainilla", tint: "#EFE2B8" },
       { name: "Chocolate", tint: "#7A5444" },
       { name: "Cereza", tint: "#C0394B" },
     ],
