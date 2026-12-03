@@ -85,9 +85,15 @@ export default function ContactSection() {
       })
     );
 
-    // Se abre en el mismo gesto del clic para que el navegador no lo bloquee
-    const opened = window.open(url, "_blank", "noopener,noreferrer");
-    if (!opened) window.location.href = url;
+    // Nueva pestaña, dentro del mismo gesto del clic para que el navegador no la bloquee.
+    // La página del sitio nunca se redirige.
+    const link = document.createElement("a");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 
     setSentUrl(url);
     reset();
