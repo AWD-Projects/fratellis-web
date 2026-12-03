@@ -262,9 +262,6 @@ export default function ContactSection() {
                 <WhatsAppIcon className="h-5 w-5" />
                 Cotizar por WhatsApp
               </button>
-              <p className="mt-3 text-xs text-graphite-500">
-                Se abre WhatsApp con tu solicitud escrita. Solo falta enviarla.
-              </p>
 
               <div id="estado-envio" aria-live="polite" className="mt-5">
                 <AnimatePresence>
