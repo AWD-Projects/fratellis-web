@@ -7,6 +7,7 @@ import ContactSection from "@/components/sections/contact-section";
 import FlavorsSection from "@/components/sections/flavors-section";
 import ClientsSection from "@/components/sections/clients-section";
 import GallerySection from "@/components/sections/gallery-section";
+import WhatsAppFloat from "@/components/ui/whatsapp-float";
 import { BarProvider } from "@/components/bar-provider";
 import { buildStructuredData } from "@/lib/seo";
 
@@ -32,6 +33,7 @@ export default function Home() {
         <ContactSection />
       </main>
       <SiteFooter />
+      <WhatsAppFloat />
     </BarProvider>
   );
 }
