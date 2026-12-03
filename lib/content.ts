@@ -3,6 +3,7 @@ export const SITE_CONFIG = {
   description: "Fuente de sodas gourmet para eventos en CDMX: helado, café, postres, bebidas y botanas",
   email: "fratellisheladeria16@gmail.com",
   phone: "+52 56 1811 9658",
+  whatsapp: "525618119658",
   address: "Ciudad de México, México",
   social: {
     facebook: "https://www.facebook.com/profile.php?id=100063525325496",

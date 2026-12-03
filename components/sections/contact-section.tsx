@@ -5,16 +5,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { AlertCircle, ArrowUpRight, CheckCircle, Mail, MapPin, Phone, Send, X } from "lucide-react";
-import type { ContactFormData, ApiResponse } from "@/types/contact";
+import { ArrowUpRight, CheckCircle, MapPin, X } from "lucide-react";
 import { EVENT_TYPES, FLAVOR_HIGHLIGHTS, SEASONAL_FLAVORS, SERVICES, SITE_CONFIG } from "@/lib/content";
 import { MaskLines, Reveal } from "@/components/ui/motion";
 import { useBar } from "@/components/bar-provider";
+import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
+import { buildQuoteMessage, whatsappUrl } from "@/lib/whatsapp";
 
 const contactSchema = z.object({
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
-  correo: z.string().email("Correo electrónico inválido"),
-  telefono: z.string().min(7, "Ingresa un teléfono válido"),
   fechaEvento: z.string().optional(),
   invitados: z.string().optional(),
   ubicacion: z.string().optional(),
@@ -50,8 +49,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 export default function ContactSection() {
   const { eventType, setEventType, services, toggleService, flavors, toggleFlavor, clear } = useBar();
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [message, setMessage] = useState("");
+  const [sentUrl, setSentUrl] = useState<string | null>(null);
   const [eventError, setEventError] = useState(false);
   const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
 
@@ -67,60 +65,33 @@ export default function ContactSection() {
   const fecha = watch("fechaEvento");
   const ubicacion = watch("ubicacion");
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = (values: FormValues) => {
     if (!eventType) {
       setEventError(true);
       document.getElementById("paso-evento")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setStatus("loading");
 
-    const mensaje = [
-      `Servicios de interés: ${services.length ? services.join(", ") : "Por definir"}`,
-      `Sabores de interés: ${flavors.length ? flavors.join(", ") : "Por definir"}`,
-      values.notas?.trim() ? `Notas: ${values.notas.trim()}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
+    const url = whatsappUrl(
+      buildQuoteMessage({
+        nombre: values.nombre,
+        tipoEvento: eventType,
+        fechaEvento: formatDate(values.fechaEvento),
+        invitados: values.invitados,
+        ubicacion: values.ubicacion,
+        servicios: services,
+        sabores: flavors,
+        notas: values.notas,
+      })
+    );
 
-    const payload: ContactFormData = {
-      nombre: values.nombre,
-      correo: values.correo,
-      telefono: values.telefono,
-      tipoEvento: eventType,
-      fechaEvento: formatDate(values.fechaEvento),
-      invitados: values.invitados ?? "",
-      ubicacion: values.ubicacion ?? "",
-      mensaje,
-      servicios: services,
-      sabores: flavors,
-      notas: values.notas?.trim() ?? "",
-    };
+    // Se abre en el mismo gesto del clic para que el navegador no lo bloquee
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.href = url;
 
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result: ApiResponse = await response.json();
-
-      if (result.success) {
-        setStatus("success");
-        setMessage(result.message);
-        reset();
-        clear();
-        setTimeout(() => setStatus("idle"), 9000);
-      } else {
-        setStatus("error");
-        setMessage(result.message);
-        setTimeout(() => setStatus("idle"), 9000);
-      }
-    } catch {
-      setStatus("error");
-      setMessage("Error al enviar el mensaje. Por favor intenta de nuevo.");
-      setTimeout(() => setStatus("idle"), 9000);
-    }
+    setSentUrl(url);
+    reset();
+    clear();
   };
 
   const chosenCount = (eventType ? 1 : 0) + services.length + flavors.length;
@@ -255,7 +226,7 @@ export default function ContactSection() {
               </div>
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                <div>
+                <div className="sm:col-span-2">
                   <label htmlFor="nombre" className="mb-2 block text-sm font-medium text-graphite-800">
                     Nombre completo
                   </label>
@@ -270,38 +241,6 @@ export default function ContactSection() {
                     className="field"
                   />
                   <FieldError id="err-nombre" message={errors.nombre?.message} />
-                </div>
-                <div>
-                  <label htmlFor="correo" className="mb-2 block text-sm font-medium text-graphite-800">
-                    Correo
-                  </label>
-                  <input
-                    {...register("correo")}
-                    id="correo"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="tu@email.com"
-                    aria-invalid={!!errors.correo}
-                    aria-describedby={errors.correo ? "err-correo" : undefined}
-                    className="field"
-                  />
-                  <FieldError id="err-correo" message={errors.correo?.message} />
-                </div>
-                <div className="sm:col-span-2">
-                  <label htmlFor="telefono" className="mb-2 block text-sm font-medium text-graphite-800">
-                    Teléfono
-                  </label>
-                  <input
-                    {...register("telefono")}
-                    id="telefono"
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+52 55 0000 0000"
-                    aria-invalid={!!errors.telefono}
-                    aria-describedby={errors.telefono ? "err-telefono" : undefined}
-                    className="field"
-                  />
-                  <FieldError id="err-telefono" message={errors.telefono?.message} />
                 </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="notas" className="mb-2 block text-sm font-medium text-graphite-800">
@@ -319,23 +258,17 @@ export default function ContactSection() {
             </fieldset>
 
             <div>
-              <button type="submit" disabled={status === "loading"} className="btn-gold-on-light w-full py-4 sm:w-auto sm:min-w-[260px] disabled:opacity-50">
-                {status === "loading" ? (
-                  <>
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    Enviando...
-                  </>
-                ) : (
-                  <>
-                    Pedir mi cotización
-                    <Send className="h-4 w-4" />
-                  </>
-                )}
+              <button type="submit" className="btn-gold-on-light w-full py-4 sm:w-auto sm:min-w-[260px]">
+                <WhatsAppIcon className="h-5 w-5" />
+                Cotizar por WhatsApp
               </button>
+              <p className="mt-3 text-xs text-graphite-500">
+                Se abre WhatsApp con tu solicitud escrita. Solo falta enviarla.
+              </p>
 
               <div id="estado-envio" aria-live="polite" className="mt-5">
                 <AnimatePresence>
-                  {status === "success" && (
+                  {sentUrl && (
                     <motion.div
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -343,18 +276,13 @@ export default function ContactSection() {
                       className="flex items-start gap-3 rounded-xl border border-green-800/30 bg-green-50 p-4 text-green-900"
                     >
                       <CheckCircle className="mt-0.5 h-5 w-5 shrink-0" />
-                      <p>{message}</p>
-                    </motion.div>
-                  )}
-                  {status === "error" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="flex items-start gap-3 rounded-xl border border-red-800/30 bg-red-50 p-4 text-red-900"
-                    >
-                      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-                      <p>{message}</p>
+                      <p>
+                        Tu solicitud está lista en WhatsApp. Si no se abrió,{" "}
+                        <a href={sentUrl} target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                          ábrela aquí
+                        </a>
+                        .
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -404,15 +332,14 @@ export default function ContactSection() {
               <div className="mt-8 space-y-4 text-[0.95rem] text-graphite-700">
                 <p className="eyebrow text-brand-accent">Contacto directo</p>
                 <p className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-brand-accent" />
-                  <a href={`tel:${SITE_CONFIG.phone.replace(/[^\d+]/g, "")}`} className="link-line">
-                    {SITE_CONFIG.phone}
-                  </a>
-                </p>
-                <p className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-brand-accent" />
-                  <a href={`mailto:${SITE_CONFIG.email}`} className="link-line break-all">
-                    {SITE_CONFIG.email}
+                  <WhatsAppIcon className="h-4 w-4 text-brand-accent" />
+                  <a
+                    href={whatsappUrl("Hola, quiero cotizar un evento con Fratelli's Helados.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-line"
+                  >
+                    WhatsApp {SITE_CONFIG.phone}
                   </a>
                 </p>
                 <p className="flex items-center gap-3">

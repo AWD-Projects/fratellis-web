@@ -8,7 +8,7 @@ A bespoke, mobile-first website for Fratelli's Helados focused on premium cateri
 - App Router (Next.js 14) with static generation for SEO
 - Semantic HTML5 and accessible UI patterns
 - Optimized images with `next/image`
-- Contact form with SendGrid integration
+- Quote form that opens WhatsApp with the request already written
 - Structured data (JSON-LD) for discoverability
 
 ## Tech Stack
@@ -18,7 +18,7 @@ A bespoke, mobile-first website for Fratelli's Helados focused on premium cateri
 - Tailwind CSS
 - Framer Motion
 - React Hook Form + Zod
-- Resend
+- WhatsApp (wa.me)
 
 ## Setup
 
@@ -27,11 +27,10 @@ A bespoke, mobile-first website for Fratelli's Helados focused on premium cateri
    npm install
    ```
 
-2. Create `.env.local`:
+2. (Optional) Create `.env.local`:
    ```env
-   RESEND_API_KEY=re_xxxxxxxx
-   RESEND_FROM_EMAIL=Fratelli's Helados <cotizaciones@tu-dominio-verificado.com>
-   CONTACT_EMAIL=fratellisheladeria16@gmail.com
+   NEXT_PUBLIC_SITE_URL=https://fratellishelados.com
+   NEXT_PUBLIC_GSC_VERIFICATION=
    ```
 
 3. Run the dev server:
@@ -46,7 +45,6 @@ A bespoke, mobile-first website for Fratelli's Helados focused on premium cateri
 ```
 fratellishelados-next/
 ├── app/
-│   ├── api/contact/         # SendGrid API route
 │   ├── layout.tsx           # Global layout & metadata
 │   ├── page.tsx             # Single-page experience
 │   └── globals.css          # Theme tokens & global styles
